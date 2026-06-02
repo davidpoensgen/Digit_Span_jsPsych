@@ -1,3 +1,62 @@
+/* General styling for buttons etc */
+
+.digit-btn {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    border: 1px solid #d9d9d9;
+    box-sizing: border-box;
+    font-size: 2em;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 4px;
+}
+
+#backspace-btn {
+    grid-column: 2;
+    justify-self: center;
+}
+
+#jspsych-survey-html-form-next{
+    font-size: 1.25em;
+}
+
+#answer-display{
+    font-size: 3em;
+    font-weight: bold;
+}
+
+/* Defining the treatment-dependent stylings here. */
+/* You can change the colors as desired here. */
+
+/* control */
+.control[data-digit], .control [data-digit] { color: #000000; }
+
+/* all red */
+.red[data-digit], .red [data-digit] { color: #ff0000; }
+
+/* even-odd*/
+.twoColor[data-digit="2"], .twoColor[data-digit="4"], .twoColor[data-digit="6"], .twoColor[data-digit="8"],
+.twoColor [data-digit="2"], .twoColor [data-digit="4"], .twoColor [data-digit="6"], .twoColor [data-digit="8"] { color: #ff0000; }
+.twoColor[data-digit="1"], .twoColor[data-digit="3"], .twoColor[data-digit="5"], .twoColor[data-digit="7"], .twoColor[data-digit="9"],
+.twoColor [data-digit="1"], .twoColor [data-digit="3"], .twoColor [data-digit="5"], .twoColor [data-digit="7"], .twoColor [data-digit="9"] { color: #000000; }
+
+
+/* rainbow */
+.fullColor[data-digit="1"], .fullColor [data-digit="1"] { color: #ff0000; }
+.fullColor[data-digit="2"], .fullColor [data-digit="2"] { color: #ff7f00; }
+.fullColor[data-digit="3"], .fullColor [data-digit="3"] { color: #ffd700; }
+.fullColor[data-digit="4"], .fullColor [data-digit="4"] { color: #7fff00; }
+.fullColor[data-digit="5"], .fullColor [data-digit="5"] { color: #00b050; }
+.fullColor[data-digit="6"], .fullColor [data-digit="6"] { color: #00bcd4; }
+.fullColor[data-digit="7"], .fullColor [data-digit="7"] { color: #0070f3; }
+.fullColor[data-digit="8"], .fullColor [data-digit="8"] { color: #4b0082; }
+.fullColor[data-digit="9"], .fullColor [data-digit="9"] { color: #8b00ff; }
+
+
 p {
     font-size: 1.25em;
 }

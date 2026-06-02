@@ -17,6 +17,21 @@ Github:https://github.com/vekteo/Digit_Span_JSPsych
   const images = ["../static/images/instruction_en.gif", "../static/images/instruction_hu.gif"];
   const subjectId = jsPsych.randomization.randomID(15);
 
+  /* This is just a list of treatments to be used. Comment out any you don't want to use. */
+  const treatments = [
+      "control",
+      "red",
+      "twoColor",
+      "fullColor"
+  ]
+  let treatment = jsPsych.randomization.sampleWithoutReplacement(treatments, 1)[0];
+
+  // Manual overriding of treatment for testing. Comment out to keep the randomized value above
+  treatment = "fullColor"
+
+
+  digitSpanStimuli = getDigitSpanStimuli(treatment);
+
   /* create trials */
 
   let timeline = [];
@@ -89,11 +104,74 @@ Github:https://github.com/vekteo/Digit_Span_JSPsych
   const answer = {
     type: 'survey-html-form',
     preamble: `<p>${language.task.whatNumbers}</p><p>${language.task.enter}</p>`,
-    html: '<p><input name="answer" type="text" id="input" required/></p>',
+    html: `
+      <p><input name="answer" type="hidden" id="input" required/></p>
+      <div id="answer-display" class="digit-input ${treatment}" style="display:flex; gap:6px; justify-content:center; align-items:center; min-height:64px; margin:8px 0 12px;"></div>
+      <div id="digit-grid" class="digit-grid ${treatment}" style="display:grid; grid-template-columns: repeat(3, 56px); gap:8px; justify-content:center; margin-top:10px; margin-bottom: 20px">
+        <button type="button" class="digit-btn" data-digit="1">1</button>
+        <button type="button" class="digit-btn" data-digit="2">2</button>
+        <button type="button" class="digit-btn" data-digit="3">3</button>
+        <button type="button" class="digit-btn" data-digit="4">4</button>
+        <button type="button" class="digit-btn" data-digit="5">5</button>
+        <button type="button" class="digit-btn" data-digit="6">6</button>
+        <button type="button" class="digit-btn" data-digit="7">7</button>
+        <button type="button" class="digit-btn" data-digit="8">8</button>
+        <button type="button" class="digit-btn" data-digit="9">9</button>
+        <button type="button" id="backspace-btn" class="digit-btn" title="Backspace">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" stroke="currentColor" stroke-width="1" class="bi bi-backspace" viewBox="0 0 16 16">
+            <path d="M5.83 5.146a.5.5 0 0 0 0 .708L7.975 8l-2.147 2.146a.5.5 0 0 0 .707.708l2.147-2.147 2.146 2.147a.5.5 0 0 0 .707-.708L9.39 8l2.146-2.146a.5.5 0 0 0-.707-.708L8.683 7.293 6.536 5.146a.5.5 0 0 0-.707 0z"/>
+            <path d="M13.683 1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7.08a2 2 0 0 1-1.519-.698L.241 8.65a1 1 0 0 1 0-1.302L5.084 1.7A2 2 0 0 1 6.603 1zm-7.08 1a1 1 0 0 0-.76.35L1 8l4.844 5.65a1 1 0 0 0 .759.35h7.08a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z"/>
+          </svg>
+        </button>
+      </div>
+    `,
     button_label: `${language.button.submit}`,
     data: {test_part: "answer"},
     on_load: function() {
-      document.getElementById("input").focus()
+      const input = document.getElementById("input");
+      const answerDisplay = document.getElementById("answer-display");
+      const digitButtons = document.querySelectorAll(".digit-btn[data-digit]");
+      const backspaceButton = document.getElementById("backspace-btn");
+
+      input.focus();
+
+      const renderInputDisplay = function(currentValue) {
+        answerDisplay.innerHTML = "";
+        if (!currentValue.length) {
+          const emptyDigit = document.createElement("div");
+          emptyDigit.className = "answer-digit answer-digit-empty";
+          emptyDigit.innerHTML = "&nbsp;";
+          answerDisplay.appendChild(emptyDigit);
+          return;
+        }
+
+        currentValue.split("").forEach(function(digit) {
+          const digitWrapper = document.createElement("div");
+          digitWrapper.className = "answer-digit";
+          digitWrapper.setAttribute("data-digit", digit);
+          digitWrapper.textContent = digit;
+          answerDisplay.appendChild(digitWrapper);
+        });
+      };
+
+      const appendDigit = function(digit) {
+        input.value = `${input.value}${digit}`;
+        renderInputDisplay(input.value);
+      };
+
+      const removeLastDigit = function() {
+        input.value = input.value.slice(0, -1);
+        renderInputDisplay(input.value);
+      };
+
+      digitButtons.forEach(function(button) {
+        button.onclick = function() {
+          appendDigit(button.dataset.digit);
+        };
+      });
+      backspaceButton.onclick = removeLastDigit;
+
+      renderInputDisplay(input.value);
     }
   };
 
@@ -137,7 +215,7 @@ Github:https://github.com/vekteo/Digit_Span_JSPsych
   const practiceAnswer = { ... timelineElementStructure, timeline_variables: answerInput, timeline: [answer] }
 
   jsPsych.data.addProperties({subject: subjectId});
-  timeline.push({type: "fullscreen", fullscreen_mode: true}, instructions, startOfPractice, practiceBlock1, practiceAnswer, feedback1, practiceBlock2, practiceAnswer, feedback2, startNow);
+  timeline.push(answer, {type: "fullscreen", fullscreen_mode: true}, instructions, startOfPractice, practiceBlock1, practiceAnswer, feedback1, practiceBlock2, practiceAnswer, feedback2, startNow);
 
   for (i = 0; i < levels.length; i++) {
     pushElement(levels[i], test)
