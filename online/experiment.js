@@ -51,7 +51,7 @@ Github:https://github.com/vekteo/Digit_Span_JSPsych
     button_label_previous: language.button.previous
   }
 
-  const welcome = {... trialStructure, stimulus: `<h2>${language.welcomePage.welcome}</h2><h2>${language.welcomePage.clickNext}</h2>` };    
+  const welcome = {... trialStructure, stimulus: `<h2>${language.welcomePage.welcome}</h2><h2>${language.welcomePage.clickNext}</h2>` };
   const afterPractice = {... trialStructure, stimulus: `<p>${language.practice.afterPractice}</p><br><p>${language.practice.startTask}</p>`, data: {test_part: "start_task"},};
   const startOfPractice = {... trialStructure, stimulus: `<p>${language.practice.practice}</p><p>${language.practice.startPractice}</p>`, data: {test_part: "start_practice"},}
 
@@ -59,11 +59,11 @@ Github:https://github.com/vekteo/Digit_Span_JSPsych
     ... trialStructure,
     stimulus: `<p>${language.feedback.answerIs}<strong>36</strong></p>`,
     data: {test_part: "feedback"},
-    on_start: function(trial) { 
+    on_start: function(trial) {
       let answer = jsPsych.data.get().last(1).values()[0].responses.replace(/\D/g, "");
       answer === jsPsych.data.get().last(2).values()[0].correct_answer ? trial.stimulus = `<p>${language.feedback.correctIs}<strong>36</strong></p><h2 class='correct'>${language.feedback.correct}</h2><p>${language.feedback.nextPractice}</p>` : trial.stimulus = `<p>${language.feedback.correctIs}<strong>36</strong></p><h2 class='wrong'>${language.feedback.wrong}</h2><p>${language.feedback.yourAnswer}${answer}</p><p>${language.feedback.nextPractice}</p>`
     }};
-    
+
   const feedback2 = {
       ... trialStructure,
       stimulus: `<p>${language.feedback.answerIs}<strong>47</strong></p>`,
@@ -189,7 +189,7 @@ Github:https://github.com/vekteo/Digit_Span_JSPsych
 
   function pushElement(stimulus, testOrAnswer){
     let element = {
-      ... timelineElementStructure, 
+      ... timelineElementStructure,
       timeline_variables: stimulus,
       timeline: [testOrAnswer],
       conditional_function: function(){
@@ -204,7 +204,7 @@ Github:https://github.com/vekteo/Digit_Span_JSPsych
   }
 
   /*************** TIMELINE ***************/
-  
+
   const timelineElementStructure = {
       repetitions: 1,
       randomize_order: false,
@@ -214,8 +214,24 @@ Github:https://github.com/vekteo/Digit_Span_JSPsych
   const practiceBlock2 = { ... timelineElementStructure, timeline_variables: digitSpanStimuli.practice.level2, timeline: [test] }
   const practiceAnswer = { ... timelineElementStructure, timeline_variables: answerInput, timeline: [answer] }
 
-  jsPsych.data.addProperties({subject: subjectId});
-  timeline.push(answer, {type: "fullscreen", fullscreen_mode: true}, instructions, startOfPractice, practiceBlock1, practiceAnswer, feedback1, practiceBlock2, practiceAnswer, feedback2, startNow);
+  jsPsych.data.addProperties({
+    subject: subjectId,
+    treatment: treatment,
+  });
+  timeline.push(
+      // answer,
+      // Uncomment the above to show an input screen as first screen - only for development.
+      {type: "fullscreen", fullscreen_mode: true},
+      instructions,
+      startOfPractice,
+      practiceBlock1,
+      practiceAnswer,
+      feedback1,
+      practiceBlock2,
+      practiceAnswer,
+      feedback2,
+      startNow
+  );
 
   for (i = 0; i < levels.length; i++) {
     pushElement(levels[i], test)
